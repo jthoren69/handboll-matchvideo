@@ -18,7 +18,9 @@ Körs lokalt på en ThinkPad (Linux) med Python och ffmpeg. Inga molntjänster.
 | `matchvideo/ljud.py` | Publikjubel i ljudspåret |
 | `matchvideo/synk.py` | Händelse till videotid |
 | `matchvideo/klipp.py`, `utdata.py` | Klippning, kapitel, srt, CSV, XML |
-| `matchvideo/cli.py` | Kommandoraden |
+| `matchvideo/cli.py` | Kommandoraden för en match |
+| `matchvideo/matcher.py` | Matchnummer ur klubbens lagsidor (datum och motståndare) |
+| `matchvideo/batch.py` | Alla matcher, `python3 -m matchvideo.batch` |
 | `tools/` | Hjälpskript, bl.a. kontrollen av repots innehåll |
 | `tests/` | Enhetstester med påhittade data |
 | `.github/workflows/` | CI: repokontroll och tester |
@@ -28,7 +30,8 @@ Lokalt, utanför repot:
 | Sökväg | Innehåll |
 |---|---|
 | `/mnt/datadisk2/solidsport/` | Videofiler som `hamta.sh` laddar ner. Endast läsning. |
-| `/mnt/datadisk2/solidsport/output/` | All utdata och mellanlagring |
+| `/mnt/datadisk2/solidsport/output/` | All utdata och mellanlagring per match |
+| `data/` (i repot, ignoreras av git) | Matchmappning, körläge och sammanställning |
 
 ## Regler
 
@@ -49,7 +52,12 @@ Lokalt, utanför repot:
 
 ## Att veta om underlaget
 
-- Resultattavlan är inbränd överst till vänster: lag, ställning, klocka (från 00:00 per halvlek), halvlek.
+- Resultattavlan är inbränd överst till vänster eller (nyare variant) centrerad: lag, ställning,
+  klocka, halvlek. Äldre sändningar har annat typsnitt i klockan, och några visar bara ställningen.
+- Videon kan börja mitt i en halvlek, och vissa sändningar har inbränd grafik med spelarnamn.
+- Klockan börjar oftast om från 00:00 i andra halvlek, men löper i vissa videor 0–60 min, ibland med
+  halvlekssiffran kvar på 1 (även när den börjar om). Den kan sättas igång sent, och ställningen
+  uppdateras inte alltid.
 - Profixios händelser "Start första halvlek" och "2:a halvlek startades" registreras flera minuter
   för tidigt. Använd dem inte som synkpunkt.
 - Klockslag minus matchtid är konstant mellan speluppehåll (±1 s) och hoppar vid time-out och skada.

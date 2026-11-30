@@ -26,7 +26,31 @@ Utdata hamnar i `/mnt/datadisk2/solidsport/output/` (ändras med `--utkatalog`):
 Kapitel, undertexter och taggar omfattar halvlekar (bara kapitel), mål, 7-m, utvisningar,
 röda kort och time-outs. Arbetsprotokollet innehåller alla händelser.
 
-Vanliga val:
+Utan matchnummer, eller när protokollet saknar händelser, klipps bara halvlekarna (kapitel
+”Halvlek 1” och ”Halvlek 2”).
+
+### Alla matcher
+
+```
+python3 -m matchvideo.batch
+```
+
+Kör alla färdignedladdade videor i `/mnt/datadisk2/solidsport/`. Matchnummer söks på Profixio utifrån
+datum och motståndare i filnamnet. Lokalt i `data/` (checkas aldrig in):
+
+| Fil | Innehåll |
+|---|---|
+| `matcher.csv` | Videofil och matchnummer. Rätta för hand och sätt status `manuell`. |
+| `korningar.json` | Redan körda matcher. De hoppas över tills `--om` anges. |
+| `sammanstallning.md` | Datum, motståndare, antal händelser, flaggade och status |
+
+Varje körning lämnar en logg, `…_korning.log`, i utkatalogen. `--mappa-om` söker matchnummer på nytt.
+Innevarande säsongs lag anges med `--serielag SERIE/LAG` om det ändras.
+
+Status ”kontrollera synken” betyder att färre än 80 % av målen stämmer med tavlans ställning, eller
+att tavlan inte visar någon ställning. Lita inte på de kapitlen utan stickprov.
+
+Vanliga val för en enstaka match:
 
 - `--namn` lägger till spelarnamn och protokollets kommentarer i den lokala CSV-filen.
 - `--referens 1=3:34` anger videotid för första målet i halvlek 1 när tavlan saknas eller inte
@@ -49,7 +73,13 @@ referens i stället för från klockan.
 
 - `klockslag` är tom. Den publika matchsidan innehåller inte händelsernas klockslag.
 - Bara halvlek 1 och 2, inte förlängning eller straffkast.
-- Tavlans läge och typsnitt är fasta (Solidsport, iPad-inspelning).
+- Två utföranden av tavlan kan läsas: listen upptill till vänster (även den äldre med annat
+  typsnitt i klockan) och en centrerad list.
+- En tavla som bara visar ställningen, utan klocka, kan inte synkas. Matchen får då status ”fel”.
+- Vissa sändningar har inbränd grafik med spelarnamn. Verktyget tar inte bort den; titta igenom
+  filmen före publicering.
+- Har kameraoperatören skött klockan dåligt blir halvlekar och händelser fel. Se status.
+- XML-filen är inte provad i något analysprogram.
 - Är ett protokoll fört i efterhand kan kapitlet hamna några sekunder fel även efter justering.
   Kontrollera flaggade händelser.
 

@@ -116,6 +116,26 @@ class Synk(unittest.TestCase):
         self.assertAlmostEqual(halvlek.kandidater(300)[0][0], 360, delta=1.5)
         self.assertAlmostEqual(halvlek.slut, 660, delta=1.5)
 
+    def test_video_som_borjar_mitt_i_halvleken(self):
+        prov = avlasningar([(500, 100, 1), (60, 0, 0)])
+        halvlek = synk.bygg_halvlek(prov, 1, LANGD)
+        self.assertEqual(halvlek.start, 0)
+        self.assertAlmostEqual(halvlek.kandidater(300)[0][0], 200, delta=0.6)
+
+    def test_blinkande_nolla_i_pausen_ar_inte_avspark(self):
+        prov = avlasningar([(30, 600, 0), (1, 0, 0), (60, 600, 0), (10, 0, 0), (600, 0, 1)])
+        andra = [Avlasning(a.t, 2, a.klocka, 0, 0) for a in prov]
+        halvlek = synk.bygg_halvlek(andra, 2, LANGD)
+        self.assertAlmostEqual(halvlek.start, 101, delta=1.0)
+
+    def test_halvlekssiffran_kvar_pa_ett(self):
+        prov = avlasningar([(20, 0, 0), (600, 0, 1), (60, 600, 0), (60, 0, 0), (600, 0, 1)])
+        halvlekar, anmarkningar = synk.bygg_halvlekar(prov, LANGD)
+        self.assertAlmostEqual(halvlekar[1].start, 20, delta=1.0)
+        self.assertAlmostEqual(halvlekar[2].start, 740, delta=1.0)
+        self.assertEqual(len(halvlekar[1].kandidater(300)), 1)
+        self.assertIn("halvlekssiffran står kvar på 1", anmarkningar)
+
     def test_stallning_som_aldrig_uppdateras(self):
         mal = [handelse(i, 20 * i, "mal", i, 0) for i in range(1, 5)]
         match = Match(1, LANGD, mal)

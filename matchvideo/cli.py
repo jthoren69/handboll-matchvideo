@@ -10,7 +10,7 @@ from typing import Dict, List, Optional, Sequence
 from . import klipp, ljud, profixio, synk, tavla, utdata
 
 STANDARD_UTKATALOG = "/mnt/datadisk2/solidsport/output"
-CACHEVERSION = 1
+CACHEVERSION = 2  # höj när avläsningen av tavlan ändras
 
 
 def tolka_tid(text: str) -> float:

@@ -1,14 +1,14 @@
 import unittest
 
 from matchvideo import tavla
-from matchvideo.mallar import MALLAR, MALLAR_SMA
+from matchvideo.mallar import MALLAR, MALLAR_AELDRE_KLOCKA, MALLAR_SMA
 
 GLYFER = {}
 for siffra, rader in MALLAR:
     GLYFER.setdefault(siffra, rader)
 
 
-def bygg_bild(hemma, borta, klocka, halvlek):
+def bygg_bild(hemma, borta, klocka, halvlek, klockglyfer=GLYFER):
     """Ritar en påhittad resultattavla med mallsiffrorna."""
     bild = bytearray([128]) * tavla.BILDSTORLEK
 
@@ -21,14 +21,14 @@ def bygg_bild(hemma, borta, klocka, halvlek):
             for x in range(x0, x1):
                 satt(x, y, farg)
 
-    def rita(text, x, bakgrund, forgrund):
+    def rita(text, x, bakgrund, forgrund, glyfer=GLYFER):
         for tecken in text:
             if tecken == ":":
                 for y in (58, 59, 65, 66):
                     for dx in range(3):
                         satt(x + 3 + dx, y, forgrund)
             else:
-                for r, rad in enumerate(GLYFER[tecken]):
+                for r, rad in enumerate(glyfer[tecken]):
                     for k, niva in enumerate(rad):
                         v = bakgrund + (forgrund - bakgrund) * int(niva, 16) // 15
                         satt(x + k, 55 + r, v)
@@ -36,7 +36,7 @@ def bygg_bild(hemma, borta, klocka, halvlek):
 
     rita(str(hemma), 136 - 11 * len(str(hemma)) // 2, 20, 235)
     rita(str(borta), 176 - 11 * len(str(borta)) // 2, 20, 235)
-    rita(klocka, 292, 20, 235)
+    rita(klocka, 292, 20, 235, klockglyfer)
     rita(str(halvlek), 394, 255, 117)
     return bytes(bild)
 
@@ -52,6 +52,13 @@ class Tavlan(unittest.TestCase):
                 (a.hemma, a.borta, a.klocka, a.halvlek),
                 (hemma, borta, minuter * 60 + sekunder, halvlek),
             )
+
+    def test_aeldre_typsnitt_i_klockan(self):
+        glyfer = dict(MALLAR_AELDRE_KLOCKA)
+        for klocka in ("01:23", "45:06", "59:57", "38:49"):
+            a = tavla.las_bild(bygg_bild(12, 7, klocka, 1, glyfer), 1.0)
+            minuter, sekunder = map(int, klocka.split(":"))
+            self.assertEqual((a.hemma, a.borta, a.klocka), (12, 7, minuter * 60 + sekunder))
 
     def test_centrerad_list_med_tonad_bakgrund(self):
         u = tavla.MITTEN

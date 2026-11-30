@@ -1,7 +1,8 @@
 """Läser den inbrända resultattavlan: ställning, klocka och halvlek.
 
 Tavlan finns i två utföranden med fast plats i en bild på 1280 x 720: en list upptill
-till vänster och en mindre, centrerad list. Siffrorna jämförs med mallarna i mallar.py.
+till vänster och en mindre, centrerad list. Listen till vänster har i äldre sändningar ett
+annat typsnitt i klockan. Siffrorna jämförs med mallarna i mallar.py.
 Inga externa bibliotek behövs, bara ffmpeg.
 """
 
@@ -9,7 +10,7 @@ import subprocess
 from dataclasses import dataclass
 from typing import Iterator, List, Optional, Sequence, Tuple
 
-from .mallar import MALLAR, MALLAR_SMA
+from .mallar import MALLAR, MALLAR_AELDRE_KLOCKA, MALLAR_SMA
 
 UTSNITT_Y, UTSNITT_B, UTSNITT_H = 40, 360, 42
 BILDSTORLEK = UTSNITT_B * UTSNITT_H
@@ -45,7 +46,9 @@ class Utforande:
 VANSTER = Utforande(
     "vänster", x=60,
     hemma=(119, 153), borta=(160, 193), klocka=(262, 375), halvlek=(384, 415),
-    text_y=(48, 76), glyfhojd=13, mallar=_vektorer(MALLAR),
+    text_y=(48, 76), glyfhojd=13,
+    # Äldre sändningar har samma list men ett annat typsnitt i klockan.
+    mallar=_vektorer(MALLAR + MALLAR_AELDRE_KLOCKA),
     kannetecken=((63, 45, 201, 255), (120, 45, 0, 59), (265, 45, 0, 59), (382, 45, 201, 255)),
 )
 MITTEN = Utforande(

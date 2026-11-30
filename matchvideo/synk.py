@@ -137,8 +137,35 @@ def bygg_halvlek(avlasningar: Sequence[Avlasning], nummer: int, langd: int) -> O
         if a.halvlek == nummer and a.klocka is not None and a.klocka <= langd + 5 * 60
     ]
     # Halvleken börjar när klockan står nära noll. Det som visas före är pausens rester.
-    forsta = next((i for i, (_, k) in enumerate(prov) if k < 60), 0)
+    # Enstaka nollor som blinkar förbi i pausen räknas inte.
+    sakra = set(_bekraftade(prov))
+    forsta = next((i for i, p in enumerate(prov) if p[1] < 60 and p in sakra), 0)
+    # En nolla utan spel efter sig är nollställningen efter halvleken. Det händer när
+    # videon börjar mitt i halvleken.
+    if sum(k >= 60 for _, k in prov[forsta:]) < 30:
+        forsta = 0
     return _halvlek_ur_prov(prov[forsta:], nummer, langd)
+
+
+def _andra_utan_siffra(
+    avlasningar: Sequence[Avlasning], forsta: Halvlek, langd: int
+) -> Optional[Dict[int, Halvlek]]:
+    """Båda halvlekarna när siffran står kvar på 1 och klockan börjar om efter halvtid."""
+    prov = [
+        (a.t, a.klocka)
+        for a in avlasningar
+        if a.t > forsta.slut and a.klocka is not None and a.klocka <= langd + 5 * 60
+    ]
+    sakra = set(_bekraftade(prov))
+    start = next((i for i, p in enumerate(prov) if p[1] < 60 and p in sakra), None)
+    if start is None or max(k for _, k in prov[start:]) < langd / 2:
+        return None
+    andra = _halvlek_ur_prov(prov[start:], 2, langd)
+    fore = [a for a in avlasningar if a.t < prov[start][0]]
+    forsta_utan_andra = bygg_halvlek(fore, 1, langd)
+    if andra is None or forsta_utan_andra is None:
+        return None
+    return {1: forsta_utan_andra, 2: andra}
 
 
 def _pausen(prov: Sequence[Tuple[float, int]], langd: int) -> Optional[Tuple[int, int]]:
@@ -212,6 +239,11 @@ def bygg_halvlekar(
             n: h for n in (1, 2)
             if (h := bygg_halvlek(avlasningar, n, langd)) is not None
         }
+        if 1 in halvlekar and 2 not in halvlekar:
+            delade = _andra_utan_siffra(avlasningar, halvlekar[1], langd)
+            if delade is not None:
+                halvlekar = delade
+                anmarkningar.append("halvlekssiffran står kvar på 1")
     if 1 in halvlekar and 2 in halvlekar and halvlekar[2].start < halvlekar[1].slut - 60:
         anmarkningar.append("halvlekarna överlappar, tavlan är opålitlig")
     for n, h in sorted(halvlekar.items()):
