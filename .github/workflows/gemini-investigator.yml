@@ -2,7 +2,8 @@ name: Gemini Issue Investigator
 
 # Etiketten 'utredning', satt av repots ägare, ger en Gemini-rapport som kommentar i issuet.
 # Verktyget är en kopia i .github/gemini-tools (källa och uppdatering: docs/UTREDNING.md).
-# Inget externt repo checkas ut. Enda hemligheten är GEMINI_API_KEY; GITHUB_TOKEN skriver kommentaren.
+# Inget externt repo checkas ut. Hemligheter: GCP_SA_KEY (Vertex AI, används i första hand) och
+# GEMINI_API_KEY (AI Studio, reserv); GITHUB_TOKEN skriver kommentaren.
 on:
   issues:
     types: [labeled]
@@ -38,14 +39,15 @@ jobs:
 
       - name: Run investigation
         env:
+          GCP_SA_KEY: ${{ secrets.GCP_SA_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           REPOSITORY: ${{ github.repository }}
           PYTHONUNBUFFERED: "1"
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then
-            echo "::error::Secret GEMINI_API_KEY saknas i repot. Inget anrop görs."
+          if [ -z "$GCP_SA_KEY" ] && [ -z "$GEMINI_API_KEY" ]; then
+            echo "::error::Varken GCP_SA_KEY eller GEMINI_API_KEY finns i repot. Inget anrop görs."
             exit 1
           fi
           python .github/gemini-tools/tools/investigate.py

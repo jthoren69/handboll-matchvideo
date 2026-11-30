@@ -1,6 +1,6 @@
 # Utredningar med Gemini (etiketten `utredning`)
 
-Status: byggd 2026-11-30 (#4). Körs först när secreten `GEMINI_API_KEY` finns i repot.
+Status: byggd 2026-11-30 (#4). Körs via Vertex AI med `GCP_SA_KEY`; `GEMINI_API_KEY` (AI Studio) är reserv.
 
 ## Vad det är
 
@@ -31,9 +31,9 @@ Därför gäller:
 ## Säkerhet
 
 - Arbetsflödet: `.github/workflows/gemini-investigator.yml`. Trigger `issues: labeled`. Rättigheter på jobbnivå: `issues: write`, `contents: read`; inga andra.
-- Inget externt repo checkas ut och ingen PAT används. Enda hemligheten är `GEMINI_API_KEY` (Google AI Studio). `GITHUB_TOKEN` skriver kommentaren.
+- Inget externt repo checkas ut och ingen PAT används. Hemligheter: `GCP_SA_KEY` (JSON-nyckel för ett tjänstekonto med rollen Vertex AI User; används i första hand och faktureras på Google Cloud-kontot) och `GEMINI_API_KEY` (API-nyckel från AI Studio, `AIza…` på en rad; används bara om `GCP_SA_KEY` saknas och kräver förbetalt saldo i AI Studio). `GITHUB_TOKEN` skriver kommentaren. Beslut Jan 2026-11-30, avvikelse från #4 som angav bara `GEMINI_API_KEY`.
 - Actions är pinnade till commit-SHA: `actions/checkout` v4.3.1 (`34e1148`) och `actions/setup-python` v5.6.0 (`a26af69`).
-- Ingen `pull_request_target` och inga utskrifter av miljövariabler. Saknas secreten avbryts jobbet innan något anrop görs.
+- Ingen `pull_request_target` och inga utskrifter av miljövariabler. Saknas båda hemligheterna avbryts jobbet innan något anrop görs.
 - `.github/workflows/repo-hygiene.yml` stoppar push och PR med videofiler, signerade nedladdningslänkar och nyckelliknande strängar (`.github/scripts/check_forbidden.sh`, går också att köra lokalt).
 
 ## Verktyget
@@ -49,6 +49,6 @@ Koden är en kopia av [Jan-Christian-Thoren/gemini-tools](https://github.com/Jan
 
 **Källa:** gemini-tools commit `824f87f060631541313086150a53c9a41263f19f` (2026-11-30). Varje kopierad fil har samma uppgift överst.
 
-**Uppdatera:** kopiera samma filer från en ny commit i gemini-tools, byt SHA i filhuvudena och här, och kontrollera att arbetsflödet fortfarande bara behöver `GEMINI_API_KEY`. Ändra inte kopian på plats.
+**Uppdatera:** kopiera samma filer från en ny commit i gemini-tools, byt SHA i filhuvudena och här, och kontrollera att arbetsflödet fortfarande bara behöver `GCP_SA_KEY` eller `GEMINI_API_KEY`. Ändra inte kopian på plats.
 
 Rollen (`.github/gemini_role.md`) är repots egen och styr svarsformen: fria frågor får rena svar, utredningar en kort struktur.
