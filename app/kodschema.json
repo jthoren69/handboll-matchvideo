@@ -1,0 +1,38 @@
+{
+  "id": "handboll",
+  "version": 1,
+  "namn": "Handboll v1",
+  "zonvisning_s": 2,
+  "andra_senaste": 5,
+  "kortaste_autoanfall_s": 5,
+  "fonster": { "fore_s": 6, "efter_s": 2 },
+  "grupper": [
+    { "id": "fas", "namn": "Fas" },
+    { "id": "utfall", "namn": "Utfall" },
+    { "id": "ovrigt", "namn": "Övrigt" }
+  ],
+  "koder": [
+    { "id": "anfall_vi", "grupp": "fas", "namn": "Anfall VI", "lag": "vi", "tangent": "q", "farg": "#1f7a3d" },
+    { "id": "anfall_mot", "grupp": "fas", "namn": "Anfall MOT", "lag": "mot", "tangent": "w", "farg": "#1d5fb4" },
+    { "id": "stopp", "grupp": "fas", "namn": "Stopp", "lag": null, "tangent": "e", "farg": "#55606b" },
+
+    { "id": "mal", "grupp": "utfall", "namn": "Mål", "resultat": "mal", "byter_fas": true, "zon": true, "tangent": "a", "farg": "#2f9e44" },
+    { "id": "raddning", "grupp": "utfall", "namn": "Räddning", "resultat": "raddning", "byter_fas": true, "zon": true, "tangent": "s", "farg": "#c76a00" },
+    { "id": "utanfor", "grupp": "utfall", "namn": "Utanför / stolpe / täckt", "resultat": "utanfor", "byter_fas": true, "zon": true, "tangent": "d", "farg": "#a8501c" },
+    { "id": "tekniskt_fel", "grupp": "utfall", "namn": "Tekniskt fel", "resultat": "tekniskt_fel", "byter_fas": true, "zon": false, "tangent": "f", "farg": "#b02a37" },
+    { "id": "sjumeter", "grupp": "utfall", "namn": "Tilldömd 7-m", "resultat": "sjumeter", "byter_fas": false, "zon": false, "tangent": "g", "farg": "#7048a8" },
+
+    { "id": "markering", "grupp": "ovrigt", "namn": "Markera", "text": true, "tangent": "m", "farg": "#e0b400" },
+    { "id": "avblasning", "grupp": "ovrigt", "namn": "Avblåsning", "tangent": "b", "farg": "#5c7f8f" }
+  ],
+  "zoner": [
+    { "id": "v6", "namn": "V6", "tangent": "1" },
+    { "id": "m6", "namn": "M6 / genombrott", "tangent": "2" },
+    { "id": "h6", "namn": "H6", "tangent": "3" },
+    { "id": "9m", "namn": "9 m", "tangent": "4" },
+    { "id": "kontring", "namn": "Kontring", "tangent": "5" }
+  ],
+  "zoner_ur_protokoll": [
+    { "id": "7m", "namn": "7 m" }
+  ]
+}

@@ -68,3 +68,10 @@ lagras lokalt och checkas aldrig in. `.gitignore` och en kontroll i CI vaktar de
 ## Status
 
 Första versionen. Privat tills vidare.
+
+## Händelseappen
+
+Statisk PWA i `app/`, publicerad med GitHub Pages. Lokalt:
+`python3 tools/bygg_app.py /tmp/app && python3 -m http.server -d /tmp/app`.
+Efterhandsläget öppnar en lokal mp4 och protokollets CSV; kortkommandon visas med `?`.
+Se `docs/kravspec-handelseapp.md` och `docs/exportformat.md`.

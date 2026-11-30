@@ -17,6 +17,9 @@ __pycache__/
 *.xml
 *.json
 *.html
+# Appens egna filer (inga matchdata)
+!app/index.html
+!app/kodschema.json
 *.m4a
 *.wav
 *.raw

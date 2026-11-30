@@ -16,6 +16,8 @@ FORBJUDNA_ANDELSER = {
     ".csv", ".tsv", ".srt", ".vtt", ".xml", ".json", ".html", ".log", ".env",
 }
 MAX_STORLEK = 200_000  # byte
+# Appens egna filer. Innehållet kontrolleras som vanligt.
+TILLATNA = {"app/index.html", "app/kodschema.json"}
 
 MONSTER = {
     "signerad länk": re.compile(
@@ -34,7 +36,7 @@ def kontrollera(rot: Path, filer) -> list:
     fel = []
     for namn in filer:
         fil = rot / namn
-        if fil.suffix.lower() in FORBJUDNA_ANDELSER or fil.name == ".env":
+        if namn not in TILLATNA and (fil.suffix.lower() in FORBJUDNA_ANDELSER or fil.name == ".env"):
             fel.append(f"{namn}: filtypen får inte checkas in")
             continue
         if not fil.is_file():

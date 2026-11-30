@@ -1,6 +1,6 @@
 # Kravspecifikation – händelseapp för handboll
 
-Status: **Utkast v0.1** (2026-11-30). Underlag: utredning #3, verifierade data från #1 (testmatch 2026-11-28, Profixio 32696855). Gäller #2.
+Status: **v1.0 godkänd** (2026-11-30). Underlag: utredning #3, verifierade data från #1 (testmatch 2026-11-28, Profixio 32696855). Gäller #2.
 
 ## 1. Syfte
 
