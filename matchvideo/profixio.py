@@ -112,17 +112,19 @@ def tolka_sida(sida: str, med_namn: bool = False) -> Match:
     return tolka_data(data, med_namn)
 
 
-def hamta(match_id: int, med_namn: bool = False) -> Match:
-    forfragan = urllib.request.Request(
-        SIDA.format(int(match_id)), headers={"User-Agent": ANVANDARAGENT}
-    )
+def hamta_sida(adress: str) -> str:
+    """Hämtar en publik sida. Felmeddelandet innehåller aldrig frågesträngen."""
+    forfragan = urllib.request.Request(adress, headers={"User-Agent": ANVANDARAGENT})
     try:
         with urllib.request.urlopen(forfragan, timeout=30) as svar:
-            sida = svar.read().decode("utf-8", "replace")
+            return svar.read().decode("utf-8", "replace")
     except urllib.error.URLError as fel:
         orsak = getattr(fel, "code", None) or fel.reason
-        raise RuntimeError(f"Kunde inte hämta matchsidan för {int(match_id)}: {orsak}") from None
-    match = tolka_sida(sida, med_namn)
+        raise RuntimeError(f"Kunde inte hämta {adress.split('?')[0]}: {orsak}") from None
+
+
+def hamta(match_id: int, med_namn: bool = False) -> Match:
+    match = tolka_sida(hamta_sida(SIDA.format(int(match_id))), med_namn)
     if match.match_id != int(match_id):
         raise ValueError("Sidan gäller en annan match än den begärda.")
     return match

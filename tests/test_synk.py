@@ -76,6 +76,60 @@ class Synk(unittest.TestCase):
         self.assertFalse(s.justerad)
         self.assertIsNone(jubelstart([40.0] * 100, 0, 10))
 
+    def test_lopande_klocka_med_kvarstaende_halvlekssiffra(self):
+        # Före match, halvlek 1 till 600, paus 120 s på 600, halvlek 2 till 1200.
+        prov = avlasningar(
+            [(20, 0, 0), (601, 0, 1), (120, 600, 0), (600, 601, 1), (30, 1200, 0)]
+        )
+        halvlekar, anmarkningar = synk.bygg_halvlekar(prov, LANGD)
+        self.assertIn("löpande klocka", anmarkningar)
+        self.assertAlmostEqual(halvlekar[1].start, 20, delta=1.0)
+        self.assertAlmostEqual(halvlekar[2].start, 740, delta=1.5)
+        self.assertAlmostEqual(halvlekar[2].kandidater(100)[0][0], 840, delta=1.5)
+
+    def test_lopande_klocka_utan_stopp_delas_vid_halvlekssiffran(self):
+        prov = [Avlasning(t / 2, 1 if t < 1400 else 2, t // 2, 0, 0) for t in range(2600)]
+        halvlekar, _ = synk.bygg_halvlekar(prov, LANGD)
+        self.assertAlmostEqual(halvlekar[1].slut, 700, delta=1.5)  # där siffran byter
+        self.assertAlmostEqual(halvlekar[2].kandidater(300)[0][0], 900, delta=1.5)
+        self.assertAlmostEqual(halvlekar[2].slut, 1299.5, delta=1.0)
+
+    def test_bekraftade_mal(self):
+        mal = [handelse(1, 50, "mal", 1, 0), handelse(2, 80, "mal", 2, 0)]
+        resultat = synk.synka(Match(1, LANGD, mal), {1: self.halvlek}, {(1, 1, 0): 75.0})
+        self.assertEqual(synk.bekraftade_mal(resultat, {(1, 1, 0): 75.0}), (1, 2))
+
+    def test_klocka_som_nollstalls_ar_inte_lopande(self):
+        prov = avlasningar(
+            [(20, 0, 0), (601, 0, 1), (60, 600, 0), (500, 0, 1), (100, 500, 1), (60, 0, 0)]
+        )
+        halvlekar, anmarkningar = synk.bygg_halvlekar(prov, LANGD)
+        self.assertNotIn("löpande klocka", anmarkningar)
+        self.assertIn(1, halvlekar)
+
+    def test_sen_klockstart_och_nollning_efter_slut(self):
+        # Klockan står på noll 200 s och sätts sedan igång på 4:00 (match startad vid 60 s).
+        prov = avlasningar([(300, 0, 0), (361, 240, 1), (100, 0, 0)])
+        halvlek = synk.bygg_halvlek(prov, 1, LANGD)
+        self.assertAlmostEqual(halvlek.start, 60, delta=1.0)
+        self.assertAlmostEqual(halvlek.kandidater(180)[0][0], 240, delta=1.5)
+        self.assertAlmostEqual(halvlek.kandidater(300)[0][0], 360, delta=1.5)
+        self.assertAlmostEqual(halvlek.slut, 660, delta=1.5)
+
+    def test_stallning_som_aldrig_uppdateras(self):
+        mal = [handelse(i, 20 * i, "mal", i, 0) for i in range(1, 5)]
+        match = Match(1, LANGD, mal)
+        byten = {(1, 0, 0): 0.0}
+        self.assertFalse(synk.stallningen_uppdateras(match, byten))
+        resultat = synk.synka(match, {1: self.halvlek}, byten)
+        self.assertEqual([s.flaggad for s in resultat], [False] * 4)
+
+    def test_halvlek_ur_videotid_for_stallningen(self):
+        prov = [Avlasning(t / 2, 1, 0, 1 if t < 20 else 2, 0) for t in range(40)]
+        andra = synk.Halvlek(2, 10.0, 20.0, [])
+        byten = synk.stallningsbyten(prov, {2: andra})
+        self.assertEqual(byten, {(1, 1, 0): 0.0, (2, 2, 0): 10.0})
+
     def test_manuell_referens(self):
         match = Match(1, LANGD, [handelse(1, 50, "mal", 1, 0), handelse(2, 80)])
         halvlek = synk.manuell_halvlek(match, 1, 300.0)

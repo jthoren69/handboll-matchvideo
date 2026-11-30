@@ -1,7 +1,7 @@
 import unittest
 
 from matchvideo import tavla
-from matchvideo.mallar import MALLAR
+from matchvideo.mallar import MALLAR, MALLAR_SMA
 
 GLYFER = {}
 for siffra, rader in MALLAR:
@@ -13,7 +13,7 @@ def bygg_bild(hemma, borta, klocka, halvlek):
     bild = bytearray([128]) * tavla.BILDSTORLEK
 
     def satt(x, y, v):
-        bild[(y - tavla.UTSNITT_Y) * tavla.UTSNITT_B + (x - tavla.UTSNITT_X)] = v
+        bild[(y - tavla.UTSNITT_Y) * tavla.UTSNITT_B + (x - tavla.VANSTER.x)] = v
 
     for x0, x1, farg in ((60, 116, 255), (116, 197, 20), (197, 256, 255),
                          (256, 379, 20), (379, 420, 255)):
@@ -52,6 +52,44 @@ class Tavlan(unittest.TestCase):
                 (a.hemma, a.borta, a.klocka, a.halvlek),
                 (hemma, borta, minuter * 60 + sekunder, halvlek),
             )
+
+    def test_centrerad_list_med_tonad_bakgrund(self):
+        u = tavla.MITTEN
+        glyfer = dict(MALLAR_SMA)
+        bild = bytearray([60]) * tavla.BILDSTORLEK
+
+        def satt(x, y, v):
+            bild[(y - tavla.UTSNITT_Y) * tavla.UTSNITT_B + (x - u.x)] = v
+
+        bakgrund = {x: 50 + (x % 40) for x in range(u.x, u.x + tavla.UTSNITT_B)}
+        for x in bakgrund:
+            for y in range(44, 78):
+                satt(x, y, bakgrund[x])
+        for x0, x1 in ((470, 508), (780, 811)):
+            for x in range(x0, x1):
+                for y in range(44, 78):
+                    satt(x, y, 255)
+
+        def rita(text, x, forgrund):
+            for tecken in text:
+                if tecken == ":":
+                    for y in (57, 58, 63, 64):
+                        for dx in range(2):
+                            satt(x + 4 + dx, y, forgrund)
+                else:
+                    for r, rad in enumerate(glyfer[tecken]):
+                        for k, niva in enumerate(rad):
+                            grund = 255 if forgrund < 128 else bakgrund[x + k]
+                            satt(x + k, 55 + r, grund + (forgrund - grund) * int(niva, 16) // 15)
+                x += 10
+
+        rita("17", 580, 240)
+        rita("8", 622, 240)
+        rita("45:09", 704, 240)
+        rita("2", 787, 40)
+        a = tavla.las_bild(bytes(bild), 3.0, u)
+        self.assertEqual((a.hemma, a.borta, a.klocka, a.halvlek), (17, 8, 45 * 60 + 9, 2))
+        self.assertFalse(tavla.tavla_syns(bytes(bild), tavla.VANSTER))
 
     def test_ingen_tavla(self):
         a = tavla.las_bild(bytes([128]) * tavla.BILDSTORLEK, 2.0)

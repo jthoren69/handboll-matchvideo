@@ -4,7 +4,7 @@ import argparse
 import json
 import os
 import sys
-from dataclasses import asdict
+from dataclasses import asdict, dataclass, field
 from typing import Dict, List, Optional, Sequence
 
 from . import klipp, ljud, profixio, synk, tavla, utdata
@@ -39,7 +39,8 @@ def tolka_lag(text: str):
 def argument(argv: Optional[Sequence[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(prog="python3 -m matchvideo", description=__doc__)
     p.add_argument("video", help="videofil från Solidsport (läses bara)")
-    p.add_argument("match", type=int, help="Profixios matchnummer")
+    p.add_argument("match", type=int, nargs="?",
+                   help="Profixios matchnummer; utan det klipps bara halvlekarna")
     p.add_argument("--utkatalog", default=STANDARD_UTKATALOG)
     p.add_argument("--lag", type=tolka_lag, default=("Hemma", "Borta"),
                    help="lagförkortningar HEMMA,BORTA")
@@ -67,16 +68,42 @@ def las_tavlan(video: str, cache: str, las_om: bool) -> List[tavla.Avlasning]:
         with open(cache, encoding="utf-8") as fil:
             sparad = json.load(fil)
         if sparad.get("nyckel") == nyckel:
-            print("Tavlan: återanvänder tidigare avläsning")
-            return [tavla.Avlasning(**a) for a in sparad["avlasningar"]]
+            sparade = [tavla.Avlasning(**a) for a in sparad["avlasningar"]]
+            # En sparad avläsning utan träffar görs om: fler utföranden kan ha tillkommit.
+            if any(a.klocka is not None for a in sparade):
+                print("Tavlan: återanvänder tidigare avläsning")
+                return sparade
     print("Tavlan: läser av videon (någon minut) ...", flush=True)
-    avlasningar = list(tavla.las_video(video))
+    avlasningar = tavla.las_alla_utforanden(video)
     with open(cache, "w", encoding="utf-8") as fil:
         json.dump({"nyckel": nyckel, "avlasningar": [asdict(a) for a in avlasningar]}, fil)
     return avlasningar
 
 
-def kor(a: argparse.Namespace) -> int:
+@dataclass
+class Rapport:
+    status: str
+    handelser: int = 0
+    flaggade: int = 0
+    anmarkningar: List[str] = field(default_factory=list)
+
+
+def hamta_protokoll(a: argparse.Namespace, stam: str) -> Optional[profixio.Match]:
+    """Matchens händelser, eller None om matchnummer eller händelser saknas."""
+    if a.match is None:
+        return None
+    if a.handelser:
+        match = profixio.las(a.handelser, a.namn)
+        if match.match_id != a.match:
+            raise ValueError("Händelsefilen gäller en annan match.")
+    else:
+        match = profixio.hamta(a.match, a.namn)
+        profixio.spara(match, f"{stam}_handelser.json")
+    print(f"Protokoll: {len(match.handelser)} händelser")
+    return match if any(h.typ == "mal" for h in match.handelser) else None
+
+
+def bearbeta(a: argparse.Namespace) -> Rapport:
     video = os.path.realpath(a.video)
     if not os.path.isfile(video):
         raise FileNotFoundError(f"Videofilen finns inte: {a.video}")
@@ -86,39 +113,41 @@ def kor(a: argparse.Namespace) -> int:
     os.makedirs(utkatalog, exist_ok=True)
     stam = os.path.join(utkatalog, os.path.splitext(os.path.basename(video))[0])
 
-    if a.handelser:
-        match = profixio.las(a.handelser, a.namn)
-        if match.match_id != a.match:
-            raise ValueError("Händelsefilen gäller en annan match.")
-    else:
-        match = profixio.hamta(a.match, a.namn)
-        profixio.spara(match, f"{stam}_handelser.json")
-    print(f"Protokoll: {len(match.handelser)} händelser")
-
+    match = hamta_protokoll(a, stam)
+    langd = match.halvlekslangd if match else synk.STANDARD_HALVLEK
     referenser = dict(a.referens)
+    if referenser and match is None:
+        raise ValueError("--referens kräver en match med händelser.")
     avlasningar = las_tavlan(video, f"{stam}_tavla.json", a.las_om)
     lasta = sum(x.klocka is not None for x in avlasningar)
     print(f"Tavlan: klockan läst i {lasta} av {len(avlasningar)} bilder")
 
-    halvlekar: Dict[int, synk.Halvlek] = {}
+    halvlekar, anmarkningar = synk.bygg_halvlekar(avlasningar, langd)
+    for nummer, videotid in referenser.items():
+        halvlekar[nummer] = synk.manuell_halvlek(match, nummer, videotid)
+    if not halvlekar:
+        raise RuntimeError(
+            "Hittar ingen resultattavla att synka mot. "
+            "Ange --referens HALVLEK=VIDEOTID (videotid för halvlekens första mål)."
+        )
     for nummer in (1, 2):
-        if nummer in referenser:
-            halvlekar[nummer] = synk.manuell_halvlek(match, nummer, referenser[nummer])
-            continue
-        halvlek = synk.bygg_halvlek(avlasningar, nummer, match.halvlekslangd)
-        if halvlek is None:
-            raise RuntimeError(
-                f"Kunde inte synka halvlek {nummer} mot tavlan. "
-                f"Ange --referens {nummer}=VIDEOTID (videotid för halvlekens första mål)."
-            )
-        halvlekar[nummer] = halvlek
+        if nummer not in halvlekar:
+            anmarkningar.append(f"halvlek {nummer} hittas inte på tavlan")
 
-    niva = [] if a.utan_ljud else ljud.nivaer(video)
-    if not niva and not a.utan_ljud:
-        print("Ljud: inget ljudspår kunde läsas, måltiderna tas från klockan")
-    synkade = synk.synka(
-        match, halvlekar, synk.stallningsbyten(avlasningar), a.forskjutning, niva
-    )
+    synkade: List[synk.Synkad] = []
+    if match:
+        niva = [] if a.utan_ljud else ljud.nivaer(video)
+        if not niva and not a.utan_ljud:
+            print("Ljud: inget ljudspår kunde läsas, måltiderna tas från klockan")
+        byten = synk.stallningsbyten(avlasningar, halvlekar)
+        synkade = synk.synka(match, halvlekar, byten, a.forskjutning, niva)
+        if synk.stallningen_uppdateras(match, byten):
+            stammer, antal = synk.bekraftade_mal(synkade, byten)
+            anmarkningar.append(f"{stammer}/{antal} mål bekräftade av tavlan")
+            if stammer < 0.8 * antal:
+                anmarkningar.append("kontrollera synken")
+        else:
+            anmarkningar.append("tavlans ställning uppdateras inte, kontrollera synken")
 
     intervall = []
     for nummer, h in sorted(halvlekar.items()):
@@ -140,6 +169,13 @@ def kor(a: argparse.Namespace) -> int:
         kapitel = utdata.kapitellista(synkade, delar, starter, a.lag)
         if not a.utan_video:
             klipp.satt_ihop(filer, utdata.kapitelmetadata(kapitel, total), utfil)
+    print(f"Klippt längd: {utdata.tidtext(total, 0)}, {len(kapitel)} kapitel")
+    for anmarkning in anmarkningar:
+        print(f"Obs: {anmarkning}")
+
+    if match is None:
+        print(f"Utdata: {utfil}")
+        return Rapport("klippt utan händelser", anmarkningar=anmarkningar)
 
     with open(f"{stam}_klippt.srt", "w", encoding="utf-8") as fil:
         fil.write(utdata.srt(synkade, delar, a.lag))
@@ -147,12 +183,16 @@ def kor(a: argparse.Namespace) -> int:
     utdata.skriv_xml(f"{stam}_klippt.xml", synkade, delar, a.lag, total)
 
     flaggade = [s for s in synkade if s.flaggad]
-    print(f"Klippt längd: {utdata.tidtext(total, 0)}, {len(kapitel)} kapitel")
     print(f"Flaggade händelser (se kommentar i CSV): {len(flaggade)}")
     for s in flaggade:
         print(f"  H{s.handelse.halvlek} {utdata.matchtid(s, match.halvlekslangd)} "
               f"{utdata.etikett(s)}: {s.kommentar}")
     print(f"Utdata: {stam}_*")
+    return Rapport("klar", len(synkade), len(flaggade), anmarkningar)
+
+
+def kor(a: argparse.Namespace) -> int:
+    bearbeta(a)
     return 0
 
 
