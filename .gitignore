@@ -1,0 +1,15 @@
+# Video och lokal data – checkas aldrig in
+*.mp4
+*.mov
+*.mkv
+*.part
+*.jpg
+*.png
+data/
+output/
+*.tsv
+*.csv
+*.log
+.env
+__pycache__/
+.venv/
