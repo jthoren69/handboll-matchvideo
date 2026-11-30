@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ d7f8f050d3199305ed05107e48bc5f0dd6aa6cfc (2026-11-30). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ 824f87f060631541313086150a53c9a41263f19f (2026-11-30). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 import json
 from types import SimpleNamespace
 import os
@@ -190,9 +190,14 @@ def get_gemini_client(timeout_s: Optional[int] = None) -> genai.Client:
         return genai.Client(vertexai=True, project=project, location=_vertex_location(),
                             credentials=credentials, **_http_options(timeout_s))
 
-    key = os.environ.get("GEMINI_API_KEY")
+    # Inklistrade nycklar får ofta ett radbyte eller blanksteg i slutet; det ger ett ogiltigt
+    # HTTP-huvud (LocalProtocolError) innan något skickas. Tas bort här.
+    key = (os.environ.get("GEMINI_API_KEY") or "").strip().strip('"').strip("'")
     if not key:
         raise RunConfigError("varken GCP_SA_KEY eller GEMINI_API_KEY finns")
+    if not key.isascii() or not key.isprintable() or any(ch.isspace() for ch in key):
+        raise RunConfigError("GEMINI_API_KEY innehåller blanksteg, radbyten eller andra otillåtna tecken; "
+                             "lägg in secreten på nytt (bara nyckeln, på en rad)")
     return genai.Client(api_key=key, **_http_options(timeout_s))
 
 
