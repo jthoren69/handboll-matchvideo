@@ -15,8 +15,8 @@ if [ -n "$videos" ]; then
 fi
 
 patterns=(
-  'signature='                              # signerade nedladdningslänkar
-  'download\?s='                            # delningslänkar för nedladdning
+  'signature=[A-Za-z0-9%_.~-]{16,}'         # signerade nedladdningslänkar (med värde)
+  'download\?s=[A-Za-z0-9%_.~-]{6,}'        # delningslänkar för nedladdning (med värde)
   'AIza[0-9A-Za-z_-]{35}'                   # Google API-nyckel
   'gh[pousr]_[A-Za-z0-9]{36}'               # GitHub-token
   'github_pat_[A-Za-z0-9_]{20,}'            # GitHub fine-grained token
