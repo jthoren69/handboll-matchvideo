@@ -17,7 +17,7 @@ FORBJUDNA_ANDELSER = {
 }
 MAX_STORLEK = 200_000  # byte
 # Appens egna filer. Innehållet kontrolleras som vanligt.
-TILLATNA = {"app/index.html", "app/kodschema.json"}
+TILLATNA = {"app/index.html", "app/kodschema.json", "tests/fall/anfall.json"}
 
 MONSTER = {
     "signerad länk": re.compile(

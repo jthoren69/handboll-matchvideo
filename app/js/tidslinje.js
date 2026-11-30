@@ -34,7 +34,7 @@ export function skapaTidslinje({ schema, onValj, onSok }) {
   detalj.addEventListener('click', (e) => klickTid(e, detalj, (x, b) => nuTid + (x - b / 2) / PIXEL_PER_SEKUND));
 
   function innehall(taggar, anfall, vald, enhet) {
-    const rader = new Map(SPAR.map((s) => [s, el('div', { class: `spar ${s}` })]));
+    const rader = new Map(SPAR.map((s) => [s, el('div', { class: `spar spar-${s}` })]));
     for (const a of anfall) {
       const fran = a.start ?? a.slut - 3;
       const till = a.slut ?? langd;

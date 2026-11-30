@@ -21,7 +21,6 @@ export const T = Object.freeze({
   borta: 'Bortalag',
   importeraSession: 'Läs in en exportfil',
   integritet: 'Allt sparas bara i den här webbläsaren. Video och taggar skickas ingenstans.',
-  liveViaEfterhand: 'Filen kommer från liveläget. Skapa en efterhandssession och välj ”Läs in taggar” där.',
   nyVersion: 'En ny version finns.',
   laddaOm: 'Ladda om',
 
@@ -92,6 +91,24 @@ export const T = Object.freeze({
   synkrapport: (r) => r.halvlekar.map((h) => (h.c === null
     ? `H${h.halvlek}: ingen synk`
     : `H${h.halvlek}: ${h.manuell ? 'manuell synk' : `${h.matchade} av ${h.mal} mål stämmer`}`)).join(' · '),
+
+  angraSenaste: '↶ Ångra senaste',
+  angrade: 'Ångrade',
+  senasteTaggar: 'Senaste taggarna (tryck för att ändra)',
+  visaAlla: 'Visa alla',
+  visaFarre: 'Visa färre',
+  hoppaOver: 'Hoppa över',
+  vemsAnfall: 'Vems anfall?',
+  ingenZon: 'Ingen zon',
+  klar: 'Klar',
+  taBortKort: 'Ta bort',
+  anfall: 'Anfall',
+  stopp: 'STOPP',
+  skarmTand: 'Skärm tänd',
+  skarmSlacks: 'Skärmen kan släckas!',
+  offlineKlar: 'Offline OK',
+  ingenKlockreferens: 'Ingen klockreferens',
+  klockavvikelse: (a, u) => `Klocka ${a >= 0 ? '+' : '−'}${(Math.abs(a) / 1000).toFixed(2).replace('.', ',')} s (±${(u / 1000).toFixed(2).replace('.', ',')})`,
 
   hjalpRubrik: 'Kortkommandon',
   hjalp: [

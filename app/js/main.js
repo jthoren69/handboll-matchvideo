@@ -3,13 +3,14 @@
 import { el, meddela } from './dom.js';
 import { visaEfterhand } from './efterhand.js';
 import * as lagring from './lagring.js';
+import { visaLive } from './live.js';
 import { tolkaSchema } from './schema.js';
 import { visaStart } from './start.js';
 import { T } from './texter.js';
 import { APPVERSION } from './version.js';
 
 const rot = document.querySelector('#app');
-const VYER = { efterhand: visaEfterhand };
+const VYER = { efterhand: visaEfterhand, live: visaLive };
 let stada = null;
 let ko = Promise.resolve();
 

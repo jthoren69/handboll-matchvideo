@@ -21,6 +21,24 @@ Tagg: `id`, `kod`, `grupp` (fas, utfall, ovrigt, emp), `lag` (vi, mot, null), `l
 
 Sammanslagning sker per tagg-id: senast ändrad vinner.
 
+## Tid i liveläget
+
+- `klockslag` är telefonens klocka vid trycket (millisekunder, UTC). Den korrigeras inte i filen.
+- `session.klocka.avvikelse_ms` är referenstid − telefonens tid, mätt mot appserverns HTTP `Date`-huvud,
+  med `osakerhet_ms`. Rätt tid är `klockslag + avvikelse_ms`. `null` om det aldrig fanns nät.
+- `mono_ms` är millisekunder på en monoton klocka som börjar om vid varje sidladdning. Skillnader gäller
+  bara mellan taggar med samma `segment`; `session.segment[].start` är segmentets nollpunkt.
+
+## Anfall
+
+Anfallen lagras inte utan härleds ur fas- och utfallstaggarna (`app/js/modell.js`, provas mot
+`tests/fall/anfall.json`):
+
+- En fasknapp börjar ett anfall, `Stopp` avslutar det. Fasbyte utan utfall ger ett anfall utan utfall.
+- Ett utfall avslutar anfallet och börjar motståndarens. Tilldömd 7-m byter inte anfall.
+- Ett automatiskt påbörjat anfall som avbryts inom 5 s (retur, stopp) räknas inte.
+- Utfallets lag följer fasen, utom när det satts för hand (`lag_manuell`).
+
 ## CSV
 
 Semikolon, UTF-8 med BOM, decimalkomma, bara aktiva taggar. Kolumner: `tagg_id`, `tidsbas`, `start_s`, `slut_s`,

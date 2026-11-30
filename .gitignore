@@ -20,6 +20,7 @@ __pycache__/
 # Appens egna filer (inga matchdata)
 !app/index.html
 !app/kodschema.json
+!tests/fall/anfall.json
 *.m4a
 *.wav
 *.raw

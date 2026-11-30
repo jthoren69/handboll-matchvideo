@@ -7,10 +7,12 @@ import { aktiva, nySession } from './modell.js';
 import { slaIhop } from './import.js';
 import { T } from './texter.js';
 
-export const LAGEN = [['efterhand', T.efterhand]];
+const LAGEN = [['live', T.live], ['efterhand', T.efterhand]];
 
 export async function visaStart(rot, { schema, oppna, appVersion }) {
-  const lageVal = val(LAGEN, LAGEN[0][0], { id: 'ny-lage', name: 'lage' });
+  // Pekskärm: troligen taggaren vid planen. Annars dator vid videon.
+  const forval = matchMedia('(pointer: coarse)').matches ? 'live' : 'efterhand';
+  const lageVal = val(LAGEN, forval, { id: 'ny-lage', name: 'lage' });
   const idag = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
   const formular = el('form', {
     class: 'ny falt', id: 'ny-session',
@@ -63,7 +65,6 @@ export async function visaStart(rot, { schema, oppna, appVersion }) {
     if (!fil) return;
     try {
       const inlast = tolkaExport(await fil.text());
-      if (!LAGEN.some(([l]) => l === inlast.lage)) throw new Error(T.liveViaEfterhand);
       const finns = await lagring.hamta(inlast.id);
       if (finns) {
         meddela(T.inlast(slaIhop(finns, schema, inlast.taggar, { slag: 'taggar', session: inlast.id, lage: inlast.lage })));

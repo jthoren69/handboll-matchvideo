@@ -1,0 +1,72 @@
+{
+  "beskrivning": "Gemensamma fall för härledningen av anfall (app/js/modell.js och matchvideo/anfall.py). Påhittade tider.",
+  "taggar": "[tid, kod] eller [tid, kod, {fält}]",
+  "anfall": "[lag, start, slut, utfall, avslut]",
+  "fall": [
+    {
+      "namn": "avslut byter anfall automatiskt",
+      "taggar": [[10, "anfall_vi"], [30, "mal", { "zon": "v6" }], [50, "tekniskt_fel"], [70, "raddning"]],
+      "anfall": [["vi", 10, 30, "mal", "utfall"], ["mot", 30, 50, "tekniskt_fel", "utfall"], ["vi", 50, 70, "raddning", "utfall"], ["mot", 70, null, null, "pagar"]]
+    },
+    {
+      "namn": "fasbyte utan utfall",
+      "taggar": [[0, "anfall_vi"], [20, "anfall_mot"]],
+      "anfall": [["vi", 0, 20, null, "fasbyte"], ["mot", 20, null, null, "pagar"]]
+    },
+    {
+      "namn": "stopp avslutar och nästa fasknapp börjar nytt",
+      "taggar": [[0, "anfall_vi"], [30, "stopp"], [100, "anfall_vi"], [120, "mal"]],
+      "anfall": [["vi", 0, 30, null, "stopp"], ["vi", 100, 120, "mal", "utfall"], ["mot", 120, null, null, "pagar"]]
+    },
+    {
+      "namn": "automatiskt anfall som stoppas direkt räknas inte",
+      "taggar": [[0, "anfall_vi"], [20, "mal"], [22, "stopp"]],
+      "anfall": [["vi", 0, 20, "mal", "utfall"]]
+    },
+    {
+      "namn": "retur: fasknapp strax efter räddning",
+      "taggar": [[0, "anfall_vi"], [10, "raddning"], [12, "anfall_vi"]],
+      "anfall": [["vi", 0, 10, "raddning", "utfall"], ["vi", 12, null, null, "pagar"]]
+    },
+    {
+      "namn": "automatiskt anfall som pågått länge räknas",
+      "taggar": [[0, "anfall_vi"], [10, "mal"], [40, "anfall_vi"]],
+      "anfall": [["vi", 0, 10, "mal", "utfall"], ["mot", 10, 40, null, "fasbyte"], ["vi", 40, null, null, "pagar"]]
+    },
+    {
+      "namn": "fasknappen bekräftar det automatiska anfallet",
+      "taggar": [[0, "anfall_vi"], [10, "mal"], [12, "anfall_mot"], [30, "tekniskt_fel"]],
+      "anfall": [["vi", 0, 10, "mal", "utfall"], ["mot", 10, 30, "tekniskt_fel", "utfall"], ["vi", 30, null, null, "pagar"]]
+    },
+    {
+      "namn": "tilldömd 7-m byter inte anfall",
+      "taggar": [[0, "anfall_vi"], [15, "sjumeter"], [25, "mal"]],
+      "anfall": [["vi", 0, 25, "mal", "utfall"], ["mot", 25, null, null, "pagar"]]
+    },
+    {
+      "namn": "avslut utan fas använder taggens lag",
+      "taggar": [[10, "mal", { "lag": "mot" }]],
+      "anfall": [["mot", null, 10, "mal", "utfall"], ["vi", 10, null, null, "pagar"]]
+    },
+    {
+      "namn": "manuellt satt lag går före fasen",
+      "taggar": [[0, "anfall_vi"], [20, "mal", { "lag": "mot", "lag_manuell": true }]],
+      "anfall": [["vi", 0, 20, null, "fasbyte"], ["mot", null, 20, "mal", "utfall"], ["vi", 20, null, null, "pagar"]]
+    },
+    {
+      "namn": "inaktuellt lag på taggen följer fasen",
+      "taggar": [[0, "anfall_vi"], [20, "mal", { "lag": "mot" }]],
+      "anfall": [["vi", 0, 20, "mal", "utfall"], ["mot", 20, null, null, "pagar"]]
+    },
+    {
+      "namn": "markeringar, protokollrader och borttagna taggar påverkar inte",
+      "taggar": [[0, "anfall_vi"], [5, "markering"], [6, "avblasning"], [7, "emp_mal", { "kalla": "emp", "grupp": "emp" }], [8, "tekniskt_fel", { "borttagen": true }], [20, "utanfor"]],
+      "anfall": [["vi", 0, 20, "utanfor", "utfall"], ["mot", 20, null, null, "pagar"]]
+    },
+    {
+      "namn": "taggarnas ordning i filen saknar betydelse",
+      "taggar": [[30, "mal"], [10, "anfall_vi"]],
+      "anfall": [["vi", 10, 30, "mal", "utfall"], ["mot", 30, null, null, "pagar"]]
+    }
+  ]
+}
