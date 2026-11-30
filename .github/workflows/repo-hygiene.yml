@@ -1,0 +1,23 @@
+name: Repo hygiene
+
+# Stoppar push och PR med videofiler, signerade nedladdningslänkar eller nyckelliknande strängar.
+on:
+  push:
+  pull_request:
+
+permissions: {}
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          persist-credentials: false
+
+      - name: Check for forbidden files and strings
+        run: .github/scripts/check_forbidden.sh
