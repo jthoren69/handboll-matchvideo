@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ 1be1a5f19bbb06de01ce09e7d0077c4e17abe20f (2026-11-22). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ d7f8f050d3199305ed05107e48bc5f0dd6aa6cfc (2026-11-30). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 import json
 import os
 import re

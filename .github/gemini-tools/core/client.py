@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ 1be1a5f19bbb06de01ce09e7d0077c4e17abe20f (2026-11-22). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ d7f8f050d3199305ed05107e48bc5f0dd6aa6cfc (2026-11-30). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 import json
 from types import SimpleNamespace
 import os
@@ -313,6 +313,9 @@ def api_error_detail(err: Exception, limit: int = 200) -> str:
     """API:ts egen status och felmeddelande för loggen (aldrig för GitHub-kommentarer).
     Meddelandet kapas och rensas från sådant som kan likna nycklar eller tokens."""
     if not isinstance(err, APIError):
+        cause = err.__cause__ or err.__context__
+        if cause is not None and cause is not err:
+            return f"{type(err).__name__} <- {api_error_detail(cause, limit)}"[:limit]
         return type(err).__name__
     msg = " ".join(str(getattr(err, "message", "") or "").split())
     msg = re.sub(r"(AIza[0-9A-Za-z_\-]{10,}|ya29\.[0-9A-Za-z_\-\.]+|-----BEGIN[^-]*-----)", "[borttaget]", msg)
