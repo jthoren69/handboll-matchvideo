@@ -14,7 +14,7 @@ Ordningen är viktig. Annars kan flera körningar starta, med halvfärdig text e
 2. Sätt eventuellt en nivåetikett: `ai:standard` eller `ai:djup`. Utan nivåetikett körs `snabb`. Etiketterna `ai:*` startar ingenting själva.
 3. Sätt `utredning` **sist**, som ett eget steg.
 4. Rapporten kommer som kommentar efter mindre än en minut (snabb) upp till några minuter (djup).
-5. **Ny körning:** ta bort `utredning` och sätt den igen. Finns redan en rapport i issuet körs den automatiska utredningen inte om; skriv då ett nytt issue eller ta bort den gamla rapporten först.
+5. **Ny körning:** sätt en nivåetikett (`ai:snabb`, `ai:standard` eller `ai:djup`) på ett issue som redan har `utredning`. Det kör alltid om, på den nivån. Att ta bort och sätta tillbaka `utredning` kör inte om när en rapport redan finns. Har issuet flera `ai:`-etiketter gäller den som just sattes.
 
 Bara repots ägare kan starta en utredning. Sätter någon annan etiketten hoppar jobbet över (villkoret `github.actor == github.repository_owner`) och inget anrop görs.
 
@@ -30,7 +30,7 @@ Därför gäller:
 
 ## Säkerhet
 
-- Arbetsflödet: `.github/workflows/gemini-investigator.yml`. Trigger `issues: labeled`. Rättigheter på jobbnivå: `issues: write`, `contents: read`; inga andra.
+- Arbetsflödet: `.github/workflows/gemini-investigator.yml`. Trigger `issues: labeled`, för `utredning` eller en `ai:`-etikett när `utredning` redan finns, och bara när repots ägare satte etiketten. Rättigheter på jobbnivå: `issues: write`, `contents: read`; inga andra.
 - Inget externt repo checkas ut och ingen PAT används. Hemligheter: `GCP_SA_KEY` (JSON-nyckel för ett tjänstekonto med rollen Vertex AI User; används i första hand och faktureras på Google Cloud-kontot) och `GEMINI_API_KEY` (API-nyckel från AI Studio, `AIza…` på en rad; används bara om `GCP_SA_KEY` saknas och kräver förbetalt saldo i AI Studio). `GITHUB_TOKEN` skriver kommentaren. Beslut Jan 2026-11-30, avvikelse från #4 som angav bara `GEMINI_API_KEY`.
 - Actions är pinnade till commit-SHA: `actions/checkout` v4.3.1 (`34e1148`) och `actions/setup-python` v5.6.0 (`a26af69`).
 - Ingen `pull_request_target` och inga utskrifter av miljövariabler. Saknas båda hemligheterna avbryts jobbet innan något anrop görs.

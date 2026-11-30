@@ -1,6 +1,7 @@
 name: Gemini Issue Investigator
 
 # Etiketten 'utredning', satt av repots ägare, ger en Gemini-rapport som kommentar i issuet.
+# En ai:-etikett (ai:snabb, ai:standard, ai:djup) på ett issue som redan har 'utredning' kör om på den nivån.
 # Verktyget är en kopia i .github/gemini-tools (källa och uppdatering: docs/UTREDNING.md).
 # Inget externt repo checkas ut. Hemligheter: GCP_SA_KEY (Vertex AI, används i första hand) och
 # GEMINI_API_KEY (AI Studio, reserv); GITHUB_TOKEN skriver kommentaren.
@@ -12,7 +13,10 @@ permissions: {}
 
 jobs:
   investigate:
-    if: github.event.label.name == 'utredning' && github.actor == github.repository_owner
+    if: >-
+      github.actor == github.repository_owner &&
+      (github.event.label.name == 'utredning' ||
+       (startsWith(github.event.label.name, 'ai:') && contains(github.event.issue.labels.*.name, 'utredning')))
     runs-on: ubuntu-latest
     # Större än nivåns tidsbudget plus uppstart, så att en statusrapport hinner postas.
     timeout-minutes: ${{ contains(github.event.issue.labels.*.name, 'ai:djup') && 28 || 18 }}
