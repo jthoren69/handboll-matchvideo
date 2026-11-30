@@ -1,0 +1,23 @@
+name: Kontroll
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  kontroll:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Inga videofiler, matchdata eller signerade länkar
+        run: python3 tools/kontrollera_repo.py
+      - name: Installera ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Tester
+        run: python3 -m unittest discover -s tests -t . -v

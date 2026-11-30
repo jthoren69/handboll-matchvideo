@@ -13,3 +13,10 @@ output/
 .env
 __pycache__/
 .venv/
+*.srt
+*.xml
+*.json
+*.html
+*.m4a
+*.wav
+*.raw

@@ -12,7 +12,13 @@ Körs lokalt på en ThinkPad (Linux) med Python och ffmpeg. Inga molntjänster.
 
 | Sökväg | Innehåll |
 |---|---|
-| `matchvideo/` | Python-paketet, körs med `python3 -m matchvideo` |
+| `matchvideo/` | Python-paketet, körs med `python3 -m matchvideo` (bara standardbiblioteket och ffmpeg) |
+| `matchvideo/profixio.py` | Händelser ur den publika matchsidan |
+| `matchvideo/tavla.py`, `mallar.py` | Avläsning av resultattavlan med sifferglyfer |
+| `matchvideo/ljud.py` | Publikjubel i ljudspåret |
+| `matchvideo/synk.py` | Händelse till videotid |
+| `matchvideo/klipp.py`, `utdata.py` | Klippning, kapitel, srt, CSV, XML |
+| `matchvideo/cli.py` | Kommandoraden |
 | `tools/` | Hjälpskript, bl.a. kontrollen av repots innehåll |
 | `tests/` | Enhetstester med påhittade data |
 | `.github/workflows/` | CI: repokontroll och tester |
@@ -34,8 +40,12 @@ Lokalt, utanför repot:
 - Spelarnamn skrivs bara till lokal utdata, och bara när det begärs uttryckligen.
 - Signerade länkar sparas inte på disk och skrivs inte ut i loggar eller felmeddelanden.
 - Videon klipps utan omkodning.
+- Sifferglyferna i `mallar.py` är typsnittsmallar utan annat bildinnehåll och får finnas i koden.
+- Händelser läses ur den publika matchsidans inbäddade data. Den signerade länk som sidan
+  innehåller anropas inte.
 - Commitmeddelanden: `<område>: <vad>`, och `Fixes #<nr>` när ett issue blir klart.
-- Kör `python3 tools/kontrollera_repo.py` före commit.
+- Kör före commit: `python3 tools/kontrollera_repo.py` och
+  `python3 -m unittest discover -s tests -t .`.
 
 ## Att veta om underlaget
 
@@ -43,3 +53,7 @@ Lokalt, utanför repot:
 - Profixios händelser "Start första halvlek" och "2:a halvlek startades" registreras flera minuter
   för tidigt. Använd dem inte som synkpunkt.
 - Klockslag minus matchtid är konstant mellan speluppehåll (±1 s) och hoppar vid time-out och skada.
+- Tavlans klocka kan backa efter ett uppehåll; händelser ligger vid första tillfället, för mål
+  avgör ställningsbytet. Klockan kan också hoppa framåt.
+- Protokollets måltid är 0,5–5,5 s efter målet i bild. Publikjublet ger tiden på ungefär ±1,5 s.
+- Tavlans ställning uppdateras normalt cirka 6 s efter protokollets klocktid.
