@@ -1,16 +1,19 @@
 // Liveläget (kravspec kapitel 5): mobilvy för en person vid sidlinjen.
 
-import { el, fyll, lamnaUt, meddela } from './dom.js';
+import { el, fyll, lamnaUt, meddela, val } from './dom.js';
 import { hallSkarmenTand, vibrera } from './enhet.js';
 import { filnamn, tillCsv, tillExport } from './export.js';
 import { matKlockan } from './klocka.js';
+import { startaMikrofon } from './mikrofon.js';
 import * as modell from './modell.js';
 import { T } from './texter.js';
 import { taggfarg, taggnamn } from './tidslinje.js';
+import { KANSLIGHET } from './vissla.js';
 
 const DUBBELTRYCK_MS = 700; // samma knapp två gånger så tätt räknas som ett tryck
 const SPARR_MS = 400; // efter att en ruta försvunnit av sig själv ignoreras tryck på utfallen
 const OMMATNING_MS = 60 * 60 * 1000;
+const MAX_KANDIDATER = 3000;
 
 export const klocktext = (ms) => new Date(ms).toLocaleTimeString('sv-SE');
 export const varaktighet = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
@@ -24,6 +27,11 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
   let rutTimer = null;
   let visaAlla = false;
   let stangd = false;
+  // Visseldetekteringen (F8): av som standard. Bara tider och styrka sparas.
+  session.vissel ??= { pa: false, kanslighet: 'normal', kandidater: [] };
+  let mikrofon = null;
+  let startar = false;
+  let senasteVissling = null; // { klockslag, mono_ms, slut_perf, ... } tills den använts eller blivit för gammal
 
   // ---------- element ----------
   const chip = (id, text) => el('span', { class: 'chip', id, text });
@@ -31,13 +39,18 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
   const skarm = chip('skarmstatus', '');
   const offline = chip('offlinestatus', '');
   const klocka = chip('klockstatus', '');
+  const visselKnapp = el('button', { type: 'button', class: 'chip visselknapp', id: 'vissla-knapp', onclick: () => vaxlaVissla() });
+  const kanslighetVal = val(Object.keys(KANSLIGHET).map((k) => [k, T.kanslighet[k]]), session.vissel.kanslighet, {
+    id: 'vissla-kanslighet',
+    onchange: (e) => { session.vissel.kanslighet = e.target.value; sparaNu(); if (mikrofon) { stoppaVissla(); startaVissla(); } },
+  });
   const fastext = el('span', { class: 'fastext', id: 'fastext' });
   const fastid = el('span', { class: 'fastid', id: 'fastid' });
   const banner = el('div', { class: 'banner', role: 'status' }, fastext, fastid);
   const knapp = (k) => el('button', {
-    type: 'button', class: 'stortryck', 'data-kod': k.id, style: `--farg:${k.farg}`, text: k.namn,
+    type: 'button', class: 'stortryck', 'data-kod': k.id, style: `--farg:${k.farg}`,
     onclick: () => tryck(k.id),
-  });
+  }, el('span', { text: k.namn }), k.vissla && el('span', { class: 'visselmarke' }));
   const faser = el('div', { class: 'livefaser' }, schema.iGrupp('fas').map(knapp));
   const ruta = el('div', { class: 'valruta', id: 'valruta', hidden: true });
   const utfall = el('div', { class: 'liveutfall' }, schema.iGrupp('utfall').map(knapp), ruta);
@@ -49,15 +62,17 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
   });
   const redigera = el('dialog', { class: 'redigeraruta', id: 'redigeraruta' });
 
-  rot.replaceChildren(
-    el('header', { class: 'livetopp' },
+  const topp = el('header', { class: 'livetopp' },
       el('button', { type: 'button', text: '←', title: T.tillbaka, 'aria-label': T.tillbaka, onclick: tillbaka }),
       el('h1', { text: `${session.match.motstandare || session.match.datum}` }),
-      el('div', { class: 'chips' }, sparstatus, skarm, offline, klocka)),
+      el('div', { class: 'chips' }, visselKnapp, sparstatus, skarm, offline, klocka));
+  rot.replaceChildren(
+    topp,
     el('main', { class: 'live' },
       el('div', { class: 'spel' }, banner, faser, utfall, ovriga, angraKnapp),
       el('section', { class: 'historik' },
         el('h2', { text: T.senasteTaggar }), lista, allaKnapp,
+        el('label', { class: 'textfalt kanslighet' }, T.visselkanslighet, kanslighetVal),
         el('div', { class: 'knapprad export' },
           el('button', { type: 'button', id: 'export-json', class: 'primar stor', text: T.exportJson, onclick: () => exportera('json') }),
           el('button', { type: 'button', id: 'export-csv', class: 'stor', text: T.exportCsv, onclick: () => exportera('csv') })))),
@@ -89,9 +104,16 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
     senaste = { kod: kodId, mono };
     const nu = Date.now();
     if (!session.segment.some((s) => s.id === segment.id)) session.segment.push(segment);
-    const tagg = modell.laggTill(session, schema, {
-      kod: kodId, klockslag: new Date(nu).toISOString(), mono_ms: Math.round(mono * 10) / 10, segment: segment.id,
-    }, nu);
+    const falt = { kod: kodId, klockslag: new Date(nu).toISOString(), mono_ms: Math.round(mono * 10) / 10, segment: segment.id };
+    const v = kod.vissla ? farskVissling() : null;
+    if (v) { // taggaren bekräftar visslan: taggen får visslans tid (F8)
+      Object.assign(falt, {
+        klockslag: v.klockslag, mono_ms: v.mono_ms,
+        vissel: { styrka: v.styrka_db, varaktighet_ms: v.varaktighet_ms, frekvens_hz: v.frekvens_hz },
+      });
+      senasteVissling = null;
+    }
+    const tagg = modell.laggTill(session, schema, falt, nu);
     vibrera();
     blinka(kodId);
     stangRuta();
@@ -190,6 +212,70 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
     if (!redigera.open) redigera.showModal();
   }
 
+  // ---------- visslan ----------
+  function farskVissling() {
+    const v = senasteVissling;
+    return v && performance.now() - v.slut_perf <= schema.visselfonster_s * 1000 ? v : null;
+  }
+
+  function nyVissling(v) {
+    if (stangd) return;
+    const slut_perf = v.mono_ms + v.varaktighet_ms;
+    senasteVissling = { ...v, slut_perf };
+    const { klockslag, varaktighet_ms, frekvens_hz, styrka_db } = v;
+    session.vissel.kandidater.push({ klockslag, varaktighet_ms, frekvens_hz, styrka_db, segment: segment.id });
+    if (session.vissel.kandidater.length > MAX_KANDIDATER) session.vissel.kandidater.shift();
+    sparaNu();
+    ritaVissla();
+  }
+
+  async function startaVissla() {
+    if (mikrofon || startar || stangd) return;
+    startar = true;
+    ritaVissla();
+    try {
+      const m = await startaMikrofon({
+        installningar: { andel_db: KANSLIGHET[session.vissel.kanslighet] ?? KANSLIGHET.normal },
+        vidVissling: nyVissling,
+        vidStopp: () => { stoppaVissla(); meddela(T.visslaAvbruten, true); },
+      });
+      if (stangd) m.stoppa(); else mikrofon = m;
+    } catch (fel) {
+      meddela(`${T.visslaFel}: ${fel.message || fel.name}`, true);
+      session.vissel.pa = false;
+      sparaNu();
+    } finally {
+      startar = false;
+      ritaVissla();
+    }
+  }
+
+  function stoppaVissla() {
+    mikrofon?.stoppa();
+    mikrofon = null;
+    senasteVissling = null;
+    ritaVissla();
+  }
+
+  function vaxlaVissla() {
+    session.vissel.pa = !(session.vissel.pa && (mikrofon || startar));
+    sparaNu();
+    if (session.vissel.pa) startaVissla(); else stoppaVissla();
+  }
+
+  function ritaVissla() {
+    const pa = session.vissel.pa;
+    visselKnapp.textContent = !pa ? T.visslaAv : mikrofon ? T.visslaPa : startar ? T.visslaStartar : T.visslaTryck;
+    visselKnapp.className = `chip visselknapp${pa ? (mikrofon ? ' bra' : ' varning') : ''}`;
+    visselKnapp.setAttribute('aria-pressed', String(Boolean(pa && mikrofon)));
+    const v = farskVissling();
+    const text = v ? T.visslaSedan(Math.max(Math.round((performance.now() - v.mono_ms) / 1000), 0)) : '';
+    for (const m of rot.querySelectorAll('.visselmarke')) {
+      if (m.textContent !== text) m.textContent = text;
+      m.parentElement.classList.toggle('vissling', Boolean(v));
+    }
+  }
+
   async function exportera(format) {
     const innehall = format === 'json'
       ? JSON.stringify(tillExport(session, { appVersion }), null, 1)
@@ -205,6 +291,7 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
     const text = a ? schema.kod(`anfall_${a.lag}`)?.namn || T.anfall : T.stopp;
     if (fastext.textContent !== text) fastext.textContent = text;
     fastid.textContent = a && a.start !== null ? varaktighet(Math.max(Date.now() / 1000 - a.start, 0)) : '';
+    ritaVissla();
     const aktivFas = a ? `anfall_${a.lag}` : (session.taggar.some((t) => !t.borttagen) ? 'stopp' : '');
     for (const k of faser.children) k.classList.toggle('aktiv', k.dataset.kod === aktivFas);
   }
@@ -238,7 +325,12 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
     skarm.textContent = tand ? T.skarmTand : T.skarmSlacks;
     skarm.className = `chip ${tand ? 'bra' : 'varning'}`;
   });
-  const vidTryck = () => vaken.forsok();
+  // Mikrofonen startas från ett tryck, eftersom iPhone kräver det.
+  const vidTryck = () => {
+    vaken.forsok();
+    mikrofon?.vakna();
+    if (session.vissel.pa && !mikrofon) startaVissla();
+  };
   rot.addEventListener('pointerdown', vidTryck);
 
   if ('serviceWorker' in navigator) {
@@ -267,16 +359,22 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
   stamKlockan();
   window.addEventListener('online', stamKlockan);
 
+  // Spelytan fyller skärmen under sidhuvudet, vars höjd beror på statusraden.
+  const hojd = new ResizeObserver(() => rot.style.setProperty('--topp', `${topp.offsetHeight}px`));
+  hojd.observe(topp);
   const timer = setInterval(ritaBanner, 250);
   rita();
 
   return () => {
     stangd = true;
     clearInterval(timer);
+    hojd.disconnect();
+    rot.style.removeProperty('--topp');
     clearTimeout(rutTimer);
     window.removeEventListener('online', stamKlockan);
     rot.removeEventListener('pointerdown', vidTryck);
     vaken.slapp();
+    mikrofon?.stoppa();
     if (redigera.open) redigera.close();
   };
 }

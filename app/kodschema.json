@@ -5,6 +5,7 @@
   "zonvisning_s": 2,
   "andra_senaste": 5,
   "kortaste_autoanfall_s": 5,
+  "visselfonster_s": 8,
   "fonster": { "fore_s": 6, "efter_s": 2 },
   "grupper": [
     { "id": "fas", "namn": "Fas" },
@@ -14,7 +15,7 @@
   "koder": [
     { "id": "anfall_vi", "grupp": "fas", "namn": "Anfall VI", "lag": "vi", "tangent": "q", "farg": "#1f7a3d" },
     { "id": "anfall_mot", "grupp": "fas", "namn": "Anfall MOT", "lag": "mot", "tangent": "w", "farg": "#1d5fb4" },
-    { "id": "stopp", "grupp": "fas", "namn": "Stopp", "lag": null, "tangent": "e", "farg": "#55606b" },
+    { "id": "stopp", "grupp": "fas", "namn": "Stopp", "lag": null, "vissla": true, "tangent": "e", "farg": "#55606b" },
 
     { "id": "mal", "grupp": "utfall", "namn": "Mål", "resultat": "mal", "byter_fas": true, "zon": true, "tangent": "a", "farg": "#2f9e44" },
     { "id": "raddning", "grupp": "utfall", "namn": "Räddning", "resultat": "raddning", "byter_fas": true, "zon": true, "tangent": "s", "farg": "#c76a00" },
@@ -23,7 +24,7 @@
     { "id": "sjumeter", "grupp": "utfall", "namn": "Tilldömd 7-m", "resultat": "sjumeter", "byter_fas": false, "zon": false, "tangent": "g", "farg": "#7048a8" },
 
     { "id": "markering", "grupp": "ovrigt", "namn": "Markera", "text": true, "tangent": "m", "farg": "#e0b400" },
-    { "id": "avblasning", "grupp": "ovrigt", "namn": "Avblåsning", "tangent": "b", "farg": "#5c7f8f" }
+    { "id": "avblasning", "grupp": "ovrigt", "namn": "Avblåsning", "vissla": true, "tangent": "b", "farg": "#5c7f8f" }
   ],
   "zoner": [
     { "id": "v6", "namn": "V6", "tangent": "1" },

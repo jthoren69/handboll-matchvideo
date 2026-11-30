@@ -50,6 +50,7 @@ export function tolkaSchema(data) {
     zonvisning_s: data.zonvisning_s ?? 2,
     andra_senaste: data.andra_senaste ?? 5,
     kortaste_autoanfall_s: data.kortaste_autoanfall_s ?? 5,
+    visselfonster_s: data.visselfonster_s ?? 8,
     kod: (id) => koder.get(id),
     zon: (id) => zoner.get(id),
     iGrupp: (grupp) => data.koder.filter((k) => k.grupp === grupp),

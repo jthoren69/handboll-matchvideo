@@ -85,6 +85,12 @@ export function tolkaExport(innehall) {
     video: plocka(s.video, ['filnamn', 'langd_s', 'storlek', 'typ', 'bildfrekvens']),
     klocka: plocka(s.klocka, ['avvikelse_ms', 'osakerhet_ms', 'kalla', 'matt', 'antal']),
     segment: Array.isArray(s.segment) ? s.segment.map((x) => plocka(x, ['id', 'start', 'enhet'])) : [],
+    vissel: ar(s.vissel) ? {
+      pa: s.vissel.pa === true,
+      kanslighet: text(s.vissel.kanslighet, 10) || 'normal',
+      kandidater: (Array.isArray(s.vissel.kandidater) ? s.vissel.kandidater : [])
+        .map((x) => plocka(x, ['klockslag', 'varaktighet_ms', 'frekvens_hz', 'styrka_db', 'segment'])).filter(Boolean),
+    } : null,
     synk: { ankare: Array.isArray(s.synk?.ankare) ? s.synk.ankare.map((x) => plocka(x, ['tagg', 'klockslag', 'video_s', 'videotyp'])) : [] },
     taggar: data.taggar.map(rensaTagg),
     logg: (Array.isArray(data.logg) ? data.logg : []).map((l) => ({

@@ -17,6 +17,10 @@ Starta en gång från ikonen och vänta tills ”Offline OK” visas.
 5. `Ångra senaste` tar bort senaste taggen. Rulla nedåt för att ändra tidigare taggar och skriva text.
 6. Efter matchen: `Exportera JSON` (rulla nedåt). Filen läses in i efterhandsläget eller i verktyget.
 
+**Vissla (valfritt):** tryck ”🔇 Vissla av” i sidhuvudet och tillåt mikrofonen. När appen hör en vissling
+visas ”vissla 3 s sedan” på `Avblåsning` och `Stopp`. Trycker du inom 8 s får taggen visslans tid. Appen byter
+aldrig fas själv. Känsligheten ställs längst ned. Inget ljud sparas.
+
 Kontrollera före matchen att ”Skärm tänd” visas. Stäng av automatiskt lås om telefonen inte klarar det.
 
 ## Efterhandsläge
@@ -37,4 +41,5 @@ Efter att sidan laddats om måste videofilen öppnas igen. Taggarna ligger kvar.
 - Haptisk bekräftelse på iPhone: Safari saknar vibrationsstöd. Appen använder ett omkopplarknep som
   fungerat i iOS 18.
 - Wake Lock i installerad app på iPhone (kräver iOS 18.4 eller senare).
-- Batteritid under en hel match (krav N4).
+- Batteritid under en hel match (krav N4), med och utan mikrofonen på.
+- Visseldetekteringen med telefonens mikrofon i hallen: trösklarna kommer från kamerans ljud (`docs/vissla.md`).
