@@ -1,8 +1,8 @@
 // Efterhandsläget (kravspec 5.1): tagga, rätta och gå igenom händelser mot en lokal video.
 
-import { dialog, el, lamnaUt, meddela, val, valjFil } from './dom.js';
+import { dialog, el, fyll, lamnaUt, meddela, val, valjFil } from './dom.js';
 import { filnamn, tidtext, tillCsv, tillExport, tolkaExport } from './export.js';
-import { empTaggar, oversattTid, slaIhop, tolkaProtokoll } from './import.js';
+import { empTaggar, oversattTid, slaIhop, tolkaProtokoll, videotypUrNamn } from './import.js';
 import * as modell from './modell.js';
 import { synkaLivetaggar } from './synk.js';
 import { T } from './texter.js';
@@ -134,7 +134,7 @@ export function visaEfterhand(rot, { session, schema, spara, tillbaka, appVersio
     const storlek = Number(video.dataset.storlek);
     const forut = session.video;
     if (forut?.storlek && forut.storlek !== storlek) meddela(T.annanVideo, true);
-    const typ = forut?.filnamn === filnamnet && forut.typ ? forut.typ : (/_klippt\b/.test(filnamnet) ? 'klippt' : 'original');
+    const typ = forut?.filnamn === filnamnet && forut.typ ? forut.typ : videotypUrNamn(filnamnet);
     if (forut && forut.typ && forut.typ !== typ) oversattAlla(forut.typ, typ);
     session.video = { ...forut, filnamn: filnamnet, storlek, langd_s: rund(video.duration), typ };
     videotypVal.value = typ;
@@ -392,7 +392,7 @@ export function visaEfterhand(rot, { session, schema, spara, tillbaka, appVersio
   }
 
   function efterImport(antal) {
-    const rapport = session.taggar.some((t) => t.klockslag && t.kalla !== 'emp') ? synkaLivetaggar(session, schema) : null;
+    const rapport = session.taggar.some((t) => t.klockslag && t.ursprung?.lage === 'live') ? synkaLivetaggar(session, schema) : null;
     if (rapport) synkinfo.textContent = T.synkrapport(rapport);
     meddela(T.inlast(antal));
     andrat();
@@ -471,7 +471,7 @@ export function visaEfterhand(rot, { session, schema, spara, tillbaka, appVersio
       el('button', { type: 'button', text: nuText, onclick: () => sattTill(falt) }),
       falt === 'slut' && t.slut !== null && el('button', { type: 'button', text: T.rensa, onclick: () => andraVald({ slut: null }) }));
 
-    redigera.replaceChildren(
+    fyll(redigera,
       el('h2', { style: `--farg:${taggfarg(t, schema)}`, text: taggnamn(t, schema) }),
       emp && el('p', { class: 'meta', text: `H${t.emp.halvlek} ${t.emp.matchtid} · ${t.emp.stallning} · ${lagnamn(t.lag)}` }),
       t.kontroll?.flaggad && el('p', { class: 'meta flagga', text: `${t.kontroll.orsak} (${T.statusar[t.kontroll.status]})` }),
@@ -494,7 +494,7 @@ export function visaEfterhand(rot, { session, schema, spara, tillbaka, appVersio
       })),
       el('div', { class: 'knapprad' },
         t.start !== null && el('button', { type: 'button', text: T.hoppa, onclick: () => valj(t.id, { hopp: true }) }),
-        t.klockslag && !emp && el('button', { type: 'button', id: 'synka-har', title: T.synkaHarHjalp, text: T.synkaHar, onclick: synkaHar }),
+        t.klockslag && t.ursprung?.lage === 'live' && el('button', { type: 'button', id: 'synka-har', title: T.synkaHarHjalp, text: T.synkaHar, onclick: synkaHar }),
         el('button', { type: 'button', id: 'ta-bort', class: 'fara', text: T.taBort, onclick: taBort })));
   }
 

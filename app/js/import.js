@@ -135,6 +135,9 @@ export function empTaggar(protokoll, { videotyp, viLag, nu = Date.now() }) {
   }));
 }
 
+/** Verktygets klippta filer slutar på _klippt eller _paket. Allt annat räknas som originalfil. */
+export const videotypUrNamn = (filnamn) => (/_(klippt|paket)\.\w+$/.test(filnamn) ? 'klippt' : 'original');
+
 /**
  * Översätter en videotid mellan originalfil och klippt fil med hjälp av protokollets tidspar.
  * Närmaste händelse avgör vilken del av klippet tiden hör till. null om par saknas.

@@ -1,6 +1,6 @@
 // Liveläget (kravspec kapitel 5): mobilvy för en person vid sidlinjen.
 
-import { el, lamnaUt, meddela } from './dom.js';
+import { el, fyll, lamnaUt, meddela } from './dom.js';
 import { hallSkarmenTand, vibrera } from './enhet.js';
 import { filnamn, tillCsv, tillExport } from './export.js';
 import { matKlockan } from './klocka.js';
@@ -172,7 +172,7 @@ export function visaLive(rot, { session, schema, spara, tillbaka, appVersion }) 
         onclick: () => { satt(id, vid(v)); oppnaRedigering(id); },
       }))));
     const grupp = kod?.grupp;
-    redigera.replaceChildren(
+    fyll(redigera,
       el('h2', { text: `${klocktext(Date.parse(t.klockslag))} ${taggnamn(t, schema)}` }),
       grupp && val(T.kod, schema.iGrupp(grupp).map((k) => [k.id, k.namn]), t.kod, (v) => ({ kod: v })),
       grupp === 'utfall' && val(T.lag, [['vi', T.vi], ['mot', T.mot]], t.lag, (v) => ({ lag: v, lag_manuell: true })),

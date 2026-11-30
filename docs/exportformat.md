@@ -19,7 +19,8 @@ Tagg: `id`, `kod`, `grupp` (fas, utfall, ovrigt, emp), `lag` (vi, mot, null), `l
 `ursprung`, `emp` (händelse-id, halvlek, matchtid, typ, tröjnummer, ställning, videotider), `kontroll`
 (`flaggad`, `orsak`, `status` oklar/kontrollerad/rattad), `skapad`, `andrad`. Spelarnamn ingår aldrig.
 
-Sammanslagning sker per tagg-id: senast ändrad vinner.
+Sammanslagning sker per tagg-id: senast ändrad vinner. Verktyget (`docs/verktyget.md`) låter dessutom
+efterhandsläget gå före liveläget och skriver `sammanslagen.json` i samma format.
 
 ## Tid i liveläget
 

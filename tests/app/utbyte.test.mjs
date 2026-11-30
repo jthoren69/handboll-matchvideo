@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CSV_KOLUMNER, tidtext, tillCsv, tillExport, tolkaExport } from '../../app/js/export.js';
-import { empTaggar, oversattTid, slaIhop, tolkaCsv, tolkaProtokoll } from '../../app/js/import.js';
+import { empTaggar, oversattTid, slaIhop, tolkaCsv, tolkaProtokoll, videotypUrNamn } from '../../app/js/import.js';
 import * as m from '../../app/js/modell.js';
 import { synkaLivetaggar, uppskattaForskjutning } from '../../app/js/synk.js';
 import { protokoll, schema } from './hjalp.mjs';
@@ -58,6 +58,11 @@ test('ny inläsning skriver inte över rättelser', () => {
   assert.deepEqual([antal.nya, antal.uppdaterade], [0, 0]);
   assert.equal(m.hitta(s, 'emp-3').start, 215);
   assert.equal(m.hitta(s, 'emp-5').borttagen, true);
+});
+
+test('videotypen känns igen på filnamnet', () => {
+  assert.deepEqual(['a_klippt.mp4', 'a_paket.mp4', 'a.mp4', 'a_klippt_gammal.mp4'].map(videotypUrNamn),
+    ['klippt', 'klippt', 'original', 'original']);
 });
 
 test('tid översätts mellan klippt fil och original, per del', () => {
@@ -120,9 +125,10 @@ test('förskjutningen hittas trots missade och felaktiga mål', () => {
 function liveMedMal(s) {
   const mal = [[90, 'vi', 7000], [210, 'mot', 7000], [450, 'vi', 7000], [2250, 'mot', 7300], [2370, 'vi', 7300], [2670, 'mot', 7300]];
   mal.forEach(([v, lag, c], i) => s.taggar.push(m.tomTagg({
-    id: `l${i}`, kod: 'mal', grupp: 'utfall', lag, klockslag: iso(v + c + 1),
+    id: `l${i}`, kod: 'mal', grupp: 'utfall', lag, klockslag: iso(v + c + 1), ursprung: { lage: 'live' },
   })));
-  s.taggar.push(m.tomTagg({ id: 'f', kod: 'tekniskt_fel', grupp: 'utfall', lag: 'vi', klockslag: iso(2300 + 7300) }));
+  s.taggar.push(m.tomTagg({ id: 'f', kod: 'tekniskt_fel', grupp: 'utfall', lag: 'vi', klockslag: iso(2300 + 7300),
+    ursprung: { lage: 'live' } }));
 }
 
 test('livetaggar synkas per halvlek mot protokollets mål', () => {
@@ -144,6 +150,15 @@ test('manuellt ankare går före målen, och flyttade taggar rörs inte', () => 
   synkaLivetaggar(s, schema, 22);
   assert.equal(m.hitta(s, 'f').start, 2310);
   assert.equal(m.hitta(s, 'l1').start, 215);
+});
+
+test('taggar med egen videotid synkas inte om', () => {
+  const s = medProtokoll();
+  liveMedMal(s);
+  s.taggar.push(m.tomTagg({ id: 'v', kod: 'markering', grupp: 'ovrigt', start: 55, klockslag: iso(9999),
+    ursprung: { lage: 'efterhand' } }));
+  synkaLivetaggar(s, schema, 20);
+  assert.equal(m.hitta(s, 'v').start, 55);
 });
 
 test('utan protokoll synkas allt mot ankaret', () => {

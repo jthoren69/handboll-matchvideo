@@ -28,7 +28,7 @@ Kontrollera före matchen att ”Skärm tänd” visas. Stäng av automatiskt l�
 4. Tagga med knapparna eller kortkommandona (`?` visar alla).
 5. `Läs in taggar (JSON)` tar in livetaggar. De synkas mot protokollets mål; stämmer det inte, välj en
    livetagg, spola till rätt bild och tryck `Synka här`.
-6. `Exportera JSON`.
+6. `Exportera JSON`. Verktyget (`docs/verktyget.md`) gör sedan VLC-paketet och nyckeltalsrapporten.
 
 Efter att sidan laddats om måste videofilen öppnas igen. Taggarna ligger kvar.
 

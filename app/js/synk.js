@@ -59,7 +59,8 @@ export function synkaLivetaggar(session, schema, nu = Date.now()) {
   const videotyp = session.video?.typ || 'klippt';
   const lever = session.taggar.filter((t) => !t.borttagen);
   const emp = lever.filter((t) => t.kalla === 'emp' && t.start !== null);
-  const medKlocka = lever.filter((t) => t.kalla !== 'emp' && t.klockslag);
+  // Bara livetaggar. Taggar från efterhandsläget och verktyget har redan sin videotid.
+  const medKlocka = lever.filter((t) => t.kalla !== 'emp' && t.klockslag && t.ursprung?.lage === 'live');
   const appMal = medKlocka.filter((t) => schema.kod(t.kod)?.resultat === 'mal')
     .map((t) => ({ id: t.id, t: Date.parse(t.klockslag) / 1000, lag: t.lag }));
 

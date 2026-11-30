@@ -15,6 +15,9 @@ export function el(tagg, egenskaper = {}, ...barn) {
   return e;
 }
 
+/** Byter innehållet. Villkorade barn som är false, null eller undefined hoppas över. */
+export const fyll = (e, ...barn) => e.replaceChildren(...barn.flat().filter((b) => b !== null && b !== undefined && b !== false));
+
 export const val = (alternativ, valt, egenskaper = {}) => el('select', egenskaper,
   alternativ.map(([v, namn]) => el('option', { value: v, selected: v === valt, text: namn })));
 
