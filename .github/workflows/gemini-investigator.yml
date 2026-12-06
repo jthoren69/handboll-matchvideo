@@ -19,7 +19,7 @@ jobs:
        (startsWith(github.event.label.name, 'ai:') && contains(github.event.issue.labels.*.name, 'utredning')))
     runs-on: ubuntu-latest
     # Större än nivåns tidsbudget plus uppstart, så att en statusrapport hinner postas.
-    timeout-minutes: ${{ contains(github.event.issue.labels.*.name, 'ai:djup') && 50 || 18 }}
+    timeout-minutes: ${{ contains(github.event.issue.labels.*.name, 'ai:djup') && 355 || 18 }}
     concurrency:
       group: gemini-investigation-${{ github.event.issue.number }}
       cancel-in-progress: true
