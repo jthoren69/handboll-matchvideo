@@ -47,7 +47,7 @@ Koden är en kopia av [Jan-Christian-Thoren/gemini-tools](https://github.com/Jan
 | `config/gemini-tiers.yml` | Nivåerna `snabb`, `standard`, `djup`: modeller, gränser och pristabell (uppskattning) |
 | `requirements.txt` | Beroenden, utan testverktyg |
 
-**Källa:** gemini-tools commit `75886f97e679a38b986024d709bc3cb7137c5116` (2026-11-30). Varje kopierad fil har samma uppgift överst.
+**Källa:** gemini-tools commit `528e436e45ed2d7f47ff94ff0fd1caa3927b8f4c` (2026-11-30). Varje kopierad fil har samma uppgift överst.
 
 **Uppdatera:** kopiera samma filer från en ny commit i gemini-tools, byt SHA i filhuvudena och här, och kontrollera att arbetsflödet fortfarande bara behöver `GCP_SA_KEY` eller `GEMINI_API_KEY`. Ändra inte kopian på plats.
 

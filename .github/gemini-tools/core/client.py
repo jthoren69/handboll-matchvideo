@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ 75886f97e679a38b986024d709bc3cb7137c5116 (2026-12-05). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ 528e436e45ed2d7f47ff94ff0fd1caa3927b8f4c (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 import json
 from types import SimpleNamespace
 import os
@@ -49,6 +49,9 @@ PROFILES: dict[str, ExecutionProfile] = _profiles_from_tiers()
 
 ALL_APPROVED_MODELS = {
     "gemini-4-argon",
+    "gemini-4-carbon",     # godkända 2026-12-06 för jämförelse (tools/compare_models.py); ingen nivå än
+    "gemini-4-hydrogen",
+    "gemini-4-neon",
     "gemini-3.1-pro-preview",
     "gemini-2.5-pro",
     "gemini-3.8-flash",
