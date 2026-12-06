@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ b77a347035b1f48a38acf8ca901832488b3e39cd (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ a6390ef1d1e688f262816745d30f2e1b9f549267 (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 google-genai>=1.10.0,<2.0.0
 google-auth>=2.28.0,<3.0.0
 PyGithub>=2.3.0,<3.0.0

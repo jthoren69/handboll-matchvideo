@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ b77a347035b1f48a38acf8ca901832488b3e39cd (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ a6390ef1d1e688f262816745d30f2e1b9f549267 (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 # Nivåstyrd modell- och ambitionsnivå för alla Gemini-anrop (det enda stället där modeller,
 # resonemang, gränser och priser anges). Workflows hårdkodar aldrig modell-ID:n.
 #
@@ -98,6 +98,7 @@ model_params:
     max_attempts: 2
     retry_thinking_level: medium
     stream_total_s: 1200           # 711 s på Lärarkalendern #41
+    request_timeout_s: 600         # tystnadsgräns: carbon var tyst > 300 s i 4 av 7 körningar 2026-12-06
   gemini-4-hydrogen:      {thinking_levels: [low, medium, high]}
   gemini-4-neon:                  # djup-reserv: tung som Carbon; 461 s på Lärarkalendern #41
     thinking_levels: [low, medium, high]
