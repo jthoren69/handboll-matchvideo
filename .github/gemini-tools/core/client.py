@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ bffda1717062a606b86b22305bc0335d7679eef7 (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ e35638cae325879f3a18908363829a1271c93410 (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 import json
 from types import SimpleNamespace
 import os
@@ -87,6 +87,7 @@ class GenerationResult:
     requested_model: str
     usage: Optional[dict] = None          # {"input", "output", "thinking"} från usage_metadata
     truncated: bool = False
+    reasons: tuple = ()                   # sanerade felorsaker när success är False
 
 
 def get_github_context():
@@ -636,6 +637,7 @@ def run_resilient_generation(
             ),
             chosen_model=None,
             requested_model=requested_model,
+            reasons=tuple(reasons),
         )
 
     started = time.monotonic()
