@@ -1,4 +1,4 @@
-# Kopia av Jan-Christian-Thoren/gemini-tools @ 528e436e45ed2d7f47ff94ff0fd1caa3927b8f4c (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
+# Kopia av Jan-Christian-Thoren/gemini-tools @ b77a347035b1f48a38acf8ca901832488b3e39cd (2026-12-06). Ändra inte här; uppdatera genom ny kopia, se docs/UTREDNING.md.
 import json
 from types import SimpleNamespace
 import os
@@ -52,6 +52,7 @@ ALL_APPROVED_MODELS = {
     "gemini-4-carbon",     # godkända 2026-12-06 för jämförelse (tools/compare_models.py); ingen nivå än
     "gemini-4-hydrogen",
     "gemini-4-neon",
+    "gemini-3.1-flash-lite",
     "gemini-3.1-pro-preview",
     "gemini-2.5-pro",
     "gemini-3.8-flash",
@@ -588,6 +589,12 @@ def generate(client, model: str, prompt: str, config, stream: bool = True, max_t
     return _call_model_streaming(client, model, prompt, config, max_total_s)
 
 
+def _call_cap_s(policy, profile) -> int:
+    """Längsta tid ett anrop får ta på nivån: modellens tak, men aldrig mer än nivåns tidsgräns per anrop."""
+    caps = [x for x in (policy.max_call_s, profile.request_timeout_s) if x]
+    return min(caps) if caps else 0
+
+
 def run_resilient_generation(
     prompt: str,
     system_instruction: str,
@@ -698,7 +705,7 @@ def run_resilient_generation(
                     log(f"väntar på svar från {model}: {int(time.monotonic() - t_start)} s")
             threading.Thread(target=heartbeat, daemon=True).start()
             try:
-                cap = policy.stream_total_s
+                cap = _call_cap_s(policy, profile)
                 if budget:
                     left = int(budget - (time.monotonic() - started))
                     cap = min(cap, left) if cap else left
@@ -737,9 +744,9 @@ def run_resilient_generation(
                         f"direkt till {rest[0]}")
                     break
                 # Omförsök bara om reservmodellen ändå får hela sin tidsgräns efteråt
-                reserve_s = tiers.model_policy(cfg, rest[0], profile.request_timeout_s).max_call_s if rest else 0
+                reserve_s = _call_cap_s(tiers.model_policy(cfg, rest[0], profile.request_timeout_s), profile) if rest else 0
                 if (attempt < max_attempts and budget and rest
-                        and time.monotonic() - started + delay + policy.max_call_s + reserve_s > budget):
+                        and time.monotonic() - started + delay + _call_cap_s(policy, profile) + reserve_s > budget):
                     fallback_reasons.append(f"{model_name}: {sanitized_reason}; inget omförsök, tiden behövs för {rest[0]}")
                     log(f"{model_name}: hoppar över omförsök så att {rest[0]} får hela sin tidsgräns")
                     break
